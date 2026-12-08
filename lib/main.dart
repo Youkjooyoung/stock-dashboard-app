@@ -1,8 +1,23 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'shell.dart';
+import 'theme.dart';
 
-void main() => runApp(const App());
+void main() {
+  // 앱에 넣은 글꼴의 라이선스 전문을 '오픈소스 라이선스' 화면에 함께 보여 준다.
+  LicenseRegistry.addLicense(() async* {
+    for (final (name, file) in [
+      ('Pretendard', 'LICENSE-Pretendard.txt'),
+      ('D2Coding', 'LICENSE-D2Coding.txt'),
+      ('배민 한나체 Pro · 도현체', 'LICENSE-BM.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([name], await rootBundle.loadString('assets/fonts/$file'));
+    }
+  });
+  runApp(const App());
+}
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -11,7 +26,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '개미레이더',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      theme: buildTheme(),
       home: const Shell(),
     );
   }

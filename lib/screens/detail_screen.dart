@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../stock.dart';
+import '../theme.dart';
 import '../widgets.dart';
 import 'chart_view.dart';
 
@@ -44,9 +45,10 @@ class _Overview extends StatelessWidget {
     final c = openToClose(s);
     final text = Theme.of(context).textTheme;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('${s.ticker} · ${s.market} · ${formatDate(s.date)} 기준', style: text.bodySmall),
+      Text('${s.ticker} · ${s.market} · ${formatDate(s.date)} 기준',
+          style: mono.copyWith(color: textTertiary, fontSize: 12)),
       const SizedBox(height: 4),
-      Text('${formatNumber(s.close)}원', style: text.headlineMedium),
+      Text('${formatNumber(s.close)}원', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
       Text(
         '$changeBasis ${changeArrow(c.diff)} ${formatNumber(c.diff.abs())}원 '
         '(${c.rate.abs().toStringAsFixed(2)}%)',
@@ -64,7 +66,7 @@ class _Overview extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [Text(label), Text(value)],
+          children: [Text(label, style: const TextStyle(color: textTertiary)), Text(value, style: mono)],
         ),
       );
 }
@@ -94,7 +96,7 @@ class _News extends StatelessWidget {
                       Text(stripTags(n['description'] as String? ?? ''),
                           maxLines: 2, overflow: TextOverflow.ellipsis),
                       Text(newsDate(n['pubDate'] as String? ?? ''),
-                          style: Theme.of(context).textTheme.bodySmall),
+                          style: mono.copyWith(fontSize: 12, color: textTertiary)),
                     ]),
                     onTap: () => openUrl(context, origin.isNotEmpty ? origin : n['link'] as String),
                   );

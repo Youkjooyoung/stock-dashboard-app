@@ -7,7 +7,8 @@ import '../widgets.dart';
 import 'chart_view.dart';
 
 const _maxStocks = 5;
-const _colors = [Colors.red, Colors.blue, Colors.green, Colors.orange, Colors.purple];
+// 웹 ComparePage COLORS와 같다.
+const _colors = [Color(0xFF6366F1), Color(0xFFE24C4B), Color(0xFF3B7AD9), Color(0xFFF59E0B), Color(0xFFF472B6)];
 
 class CompareScreen extends StatefulWidget {
   const CompareScreen({super.key});

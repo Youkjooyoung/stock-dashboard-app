@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../stock.dart';
+import '../theme.dart';
 import '../widgets.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -17,7 +18,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('개미레이더')),
+      appBar: AppBar(
+        title: Row(children: [
+          Image.asset('assets/logo.png', height: 30),
+          const SizedBox(width: 8),
+          const Text('개미레이더'),
+        ]),
+      ),
       body: Loader<List<StockPrice>>(
         load: (refresh) => latestPrices(refresh: refresh),
         builder: (context, all, reload) {
@@ -29,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.search),
                   hintText: '종목명 또는 코드 검색',
-                  border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),
@@ -72,9 +78,9 @@ class _Header extends StatelessWidget {
             _Card(
               label: '상승 · 보합 · 하락',
               valueWidget: Text.rich(TextSpan(style: text.titleMedium, children: [
-                TextSpan(text: '${s.up}', style: const TextStyle(color: Colors.red)),
+                TextSpan(text: '${s.up}', style: const TextStyle(color: upColor)),
                 TextSpan(text: ' · ${s.flat} · '),
-                TextSpan(text: '${s.down}', style: const TextStyle(color: Colors.blue)),
+                TextSpan(text: '${s.down}', style: const TextStyle(color: downColor)),
               ])),
             ),
           ]),
@@ -100,7 +106,7 @@ class _Header extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
             child: Text('${formatDate(all.first.date)} 기준 · 거래량순 · 등락은 $changeBasis',
-                style: text.bodySmall),
+                style: text.bodySmall?.copyWith(color: textTertiary)),
           ),
         if (empty)
           const Padding(
@@ -138,9 +144,9 @@ class _Card extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: text.bodySmall),
+              Text(label, style: text.bodySmall?.copyWith(color: textTertiary)),
               const SizedBox(height: 4),
               valueWidget ??
                   Text(value ?? '', style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),

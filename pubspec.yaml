@@ -60,6 +60,32 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # 웹과 같은 글꼴. 라이선스: assets/fonts/LICENSE-*.txt
+  assets:
+    - assets/logo.png
+    - assets/fonts/LICENSE-Pretendard.txt
+    - assets/fonts/LICENSE-D2Coding.txt
+    - assets/fonts/LICENSE-BM.txt
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: assets/fonts/Pretendard-Regular.otf
+        - asset: assets/fonts/Pretendard-Medium.otf
+          weight: 500
+        - asset: assets/fonts/Pretendard-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/Pretendard-Bold.otf
+          weight: 700
+    - family: BM HANNA Pro
+      fonts:
+        - asset: assets/fonts/BMHANNAPro.ttf
+    - family: BM DOHYEON
+      fonts:
+        - asset: assets/fonts/BMDOHYEON.ttf
+    - family: D2Coding
+      fonts:
+        - asset: assets/fonts/D2Coding-Regular.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

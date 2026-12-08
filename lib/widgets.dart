@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'screens/detail_screen.dart';
 import 'stock.dart';
+import 'theme.dart';
 
 /// 비동기 데이터를 불러와 로딩·오류(다시 시도)·결과를 보여 준다. [listen]이 바뀌면 다시 불러온다.
 class Loader<T> extends StatefulWidget {
@@ -94,7 +95,7 @@ class StockTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(stock.name),
-      subtitle: Text('${stock.ticker} · ${stock.market}'),
+      subtitle: Text('${stock.ticker} · ${stock.market}', style: mono),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -137,7 +138,6 @@ class _StockPickerState extends State<_StockPicker> {
           decoration: const InputDecoration(
             prefixIcon: Icon(Icons.search),
             hintText: '종목명 또는 코드 검색',
-            border: OutlineInputBorder(),
           ),
           onChanged: (v) => setState(() => _query = v),
         ),

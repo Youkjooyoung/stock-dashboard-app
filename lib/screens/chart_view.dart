@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../stock.dart';
+import '../theme.dart';
 import '../widgets.dart';
 
 const _maxBars = 60;
@@ -117,7 +118,7 @@ class _ChartViewState extends State<ChartView> {
 /// 왼쪽은 값, 아래는 날짜(일·주봉 MM/DD, 월봉 YY.MM). 위·오른쪽 축은 숨긴다.
 FlTitlesData chartTitles(List<StockPrice> bars,
     {required String Function(double) left, bool monthly = false}) {
-  const small = TextStyle(fontSize: 10);
+  final small = mono.copyWith(fontSize: 10);
   return FlTitlesData(
     topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
     rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
