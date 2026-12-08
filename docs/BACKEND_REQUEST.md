@@ -20,7 +20,10 @@
 
 ### 이유
 - `POST /api/auth/refresh`, `/logout`이 `@CookieValue refresh_token`만 받는다 (AuthController.java:193, 202). 쿠키는 `SameSite=Strict`, `path=/api/auth` (AuthController.java:211-217).
-- 회원당 리프레시 토큰을 하나만 둔다 (AuthService.java:296, 312-314). 앱에서 로그인하면 웹이 로그아웃되고 반대도 같다.
+- 회원당 리프레시 토큰을 하나만 둔다 (AuthService.java:296, 312-314). 로그인할 때마다 그 회원의 기존 토큰을 지운다.
+  - 앱에서 로그인하면 웹의 리프레시 토큰이 무효가 된다. 웹은 액세스 토큰이 끝날 때(최대 1시간) 갱신에 실패하고 로그아웃된다.
+  - 웹에서 다시 로그인해도 지금 앱은 끊기지 않는다. 앱은 갱신 없이 액세스 토큰만 쓰기 때문이다. 대신 1시간마다 다시 로그인해야 한다.
+  - 앱이 갱신 기능을 갖추면 웹과 앱이 서로 상대의 로그인을 끊게 된다. 그래서 기기별 토큰이 필요하다.
 - 로그아웃이 `deleteByUserId`라 모든 기기가 함께 로그아웃된다 (AuthService.java:215).
 
 ### 요청
