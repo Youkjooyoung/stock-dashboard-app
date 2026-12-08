@@ -1,3 +1,4 @@
+import 'package:app/screens/chart_view.dart';
 import 'package:app/stock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -108,9 +109,13 @@ void main() {
     expect(list.where((e) => matchesFilter(e, noFilter)).length, 3);
   });
 
-  test('이동평균: n번째 봉부터 값이 있다', () {
-    final bars = [10, 20, 30, 40].map((c) => StockPrice.fromJson({'clpr': c})).toList();
-    expect(sma(bars, 2), [null, 15, 25, 35]);
-    expect(sma(bars, 5), [null, null, null, null]);
+  test('차트 데이터 변환: 날짜·OHLCV와 시가 대비 등락', () {
+    final k = toKLine([
+      StockPrice.fromJson({'basDt': '20261204', 'mkp': 1000, 'hipr': 1200, 'lopr': 900, 'clpr': 1100, 'trqu': 7}),
+    ]).single;
+    expect(DateTime.fromMillisecondsSinceEpoch(k.time!), DateTime(2026, 12, 4));
+    expect([k.open, k.high, k.low, k.close, k.vol], [1000, 1200, 900, 1100, 7]);
+    expect(k.change, 100);
+    expect(k.ratio, closeTo(10, 1e-9));
   });
 }

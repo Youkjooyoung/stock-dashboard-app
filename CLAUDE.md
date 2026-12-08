@@ -25,7 +25,7 @@
 - 앱 때문에 백엔드 변경이 필요하면 `docs/BACKEND_REQUEST.md`에 이유·요청·보안 고려를 적어 사용자에게 넘긴다.
 
 ## 라이브러리
-- 사용 중: dio, fl_chart(차트), url_launcher(뉴스·웹 링크), shared_preferences(테마·상승색 설정 저장).
+- 사용 중: dio, k_chart_plus(종목 차트), fl_chart(종목 비교 차트), url_launcher(뉴스·웹 링크), shared_preferences(테마·상승색 설정 저장).
 - 보류: flutter_riverpod, go_router(지금은 ValueNotifier·Navigator로 충분), flutter_secure_storage(백엔드 R1 반영 후 리프레시 토큰 저장용).
 - 후보(승인 대기): firebase_core + firebase_messaging (푸시, 백엔드 R2 필요).
 - 그 밖의 라이브러리·SDK는 이유를 말하고 사용자 승인 후에 추가한다. 버전은 추가할 때 공식 문서로 확인한다.

@@ -264,15 +264,3 @@ bool matchesFilter(StockPrice s, StockFilter f) {
       (f.rateMax == null || rate <= f.rateMax!) &&
       (f.volMin == null || s.volume >= f.volMin!);
 }
-
-/// n개 종가의 단순 이동평균(웹 utils/movingAverage와 같다). 봉과 같은 길이이고 앞쪽 n-1개는 null.
-List<double?> sma(List<StockPrice> bars, int n) {
-  final out = List<double?>.filled(bars.length, null);
-  var sum = 0;
-  for (var i = 0; i < bars.length; i++) {
-    sum += bars[i].close;
-    if (i >= n) sum -= bars[i - n].close;
-    if (i >= n - 1) out[i] = (sum / n).roundToDouble();
-  }
-  return out;
-}
