@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+  workflow_dispatch: # Actions 화면에서 수동 실행
 
 permissions:
   contents: read
