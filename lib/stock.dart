@@ -139,3 +139,98 @@ String stripTags(String s) => s
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>')
     .replaceAll('&amp;', '&');
+
+/// 서버 PortfolioDto. 수량은 소수 둘째 자리까지 가능하다.
+class Holding {
+  const Holding({
+    required this.id,
+    required this.ticker,
+    required this.name,
+    required this.quantity,
+    required this.buyPrice,
+    required this.buyDate,
+  });
+
+  final int id; // portfolioId
+  final String ticker, name, buyDate;
+  final double quantity;
+  final int buyPrice;
+
+  factory Holding.fromJson(Map<String, dynamic> j) => Holding(
+        id: (j['portfolioId'] as num?)?.toInt() ?? 0,
+        ticker: j['ticker'] as String? ?? '',
+        name: j['stockName'] as String? ?? '',
+        quantity: (j['quantity'] as num?)?.toDouble() ?? 0,
+        buyPrice: (j['buyPrice'] as num?)?.toInt() ?? 0,
+        buyDate: j['buyDate'] as String? ?? '',
+      );
+}
+
+/// 현재가는 최근 거래일 종가. 시세가 없으면 매수가로 본다(웹과 같다).
+int currentPrice(Holding h, Map<String, int> prices) => prices[h.ticker] ?? h.buyPrice;
+
+/// 매수금액·평가금액·손익·수익률(%). 한 종목만 넘기면 그 종목의 값이다.
+({double buy, double value, double pnl, double rate}) valuate(
+    List<Holding> items, Map<String, int> prices) {
+  var buy = 0.0, value = 0.0;
+  for (final h in items) {
+    buy += h.buyPrice * h.quantity;
+    value += currentPrice(h, prices) * h.quantity;
+  }
+  return (buy: buy, value: value, pnl: value - buy, rate: buy > 0 ? (value - buy) / buy * 100 : 0);
+}
+
+/// 10.0 → '10', 1.5 → '1.5'
+String formatQuantity(double q) => q == q.roundToDouble() ? q.toInt().toString() : q.toString();
+
+String _signed(num v) => '${v >= 0 ? '+' : ''}${formatNumber(v is double ? v.round() : v)}';
+
+/// 웹 AiAnalysis.jsx buildStockPrompt와 같은 문장.
+String stockPrompt(StockPrice s) {
+  final c = openToClose(s);
+  final sign = c.diff > 0 ? '+' : '';
+  return '''다음 종목을 분석해 주십시오.
+
+종목명: ${s.name}
+종목코드: ${s.ticker}
+기준일 종가: ${formatNumber(s.close)}원
+시가·고가·저가: ${formatNumber(s.open)} / ${formatNumber(s.high)} / ${formatNumber(s.low)}원
+시가 대비: $sign${formatNumber(c.diff)}원 ($sign${c.rate.toStringAsFixed(2)}%)
+거래량: ${formatNumber(s.volume)}주
+
+아래 항목을 중심으로 한국어로 답변해 주십시오.
+1. 가격 흐름과 주요 포인트
+2. 거래량 관점
+3. 단기 리스크
+4. 투자자가 확인해야 할 사항''';
+}
+
+/// 웹 AiAnalysis.jsx buildPortfolioPrompt와 같은 문장.
+String portfolioPrompt(List<Holding> items, Map<String, int> prices) {
+  final lines = items.map((h) {
+    final v = valuate([h], prices);
+    return '- ${h.name}(${h.ticker}): 매수가 ${formatNumber(h.buyPrice)}원, '
+        '현재가 ${formatNumber(currentPrice(h, prices))}원, 수량 ${formatQuantity(h.quantity)}주, '
+        '손익 ${_signed(v.pnl)}원 (${v.rate >= 0 ? '+' : ''}${v.rate.toStringAsFixed(2)}%)';
+  });
+  final t = valuate(items, prices);
+  return '''다음 포트폴리오를 분석해 주십시오.
+
+보유 종목 ${items.length}개:
+${lines.join('\n')}
+
+포트폴리오 요약:
+- 총 매수금액: ${formatNumber(t.buy.round())}원
+- 총 평가금액: ${formatNumber(t.value.round())}원
+- 총 손익: ${_signed(t.pnl)}원 (${t.rate >= 0 ? '+' : ''}${t.rate.toStringAsFixed(2)}%)
+
+아래 항목을 중심으로 한국어로 답변해 주십시오.
+1. 전체 포트폴리오 상태
+2. 수익/손실 종목의 특징
+3. 집중도와 리스크
+4. 다음에 확인할 사항''';
+}
+
+/// AI 응답의 마크다운 굵게(**)·제목(#) 기호를 걷어 낸다.
+String stripMarkdown(String s) =>
+    s.replaceAll('**', '').replaceAll(RegExp(r'^#{1,6}\s*', multiLine: true), '');

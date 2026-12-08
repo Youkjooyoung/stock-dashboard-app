@@ -69,4 +69,30 @@ void main() {
     expect(formatNumber(999), '999');
     expect(formatDate('20261204'), '2026.12.04');
   });
+
+  Holding hold(String ticker, double qty, int buy) => Holding.fromJson(
+      {'portfolioId': 1, 'ticker': ticker, 'stockName': '종목$ticker', 'quantity': qty, 'buyPrice': buy});
+
+  test('포트폴리오 평가: 시세가 없는 종목은 매수가로 계산', () {
+    final items = [hold('A', 10, 1000), hold('B', 1.5, 2000)];
+    final v = valuate(items, {'A': 1200});
+    expect(v.buy, 13000);
+    expect(v.value, 15000); // 1200*10 + 2000*1.5
+    expect(v.pnl, 2000);
+    expect(v.rate, closeTo(15.3846, 1e-3));
+    expect(valuate([], {}).rate, 0);
+    expect(formatQuantity(10), '10');
+    expect(formatQuantity(1.5), '1.5');
+  });
+
+  test('AI 프롬프트: 웹과 같은 문장', () {
+    final p = portfolioPrompt([hold('A', 10, 1000)], {'A': 900});
+    expect(p, contains('- 종목A(A): 매수가 1,000원, 현재가 900원, 수량 10주, 손익 -1,000원 (-10.00%)'));
+    expect(p, contains('- 총 손익: -1,000원 (-10.00%)'));
+    expect(stockPrompt(price(1000, 1100)), contains('시가 대비: +100원 (+10.00%)'));
+  });
+
+  test('마크다운 기호 제거', () {
+    expect(stripMarkdown('## 요약\n**상승** 흐름\n# 끝'), '요약\n상승 흐름\n끝');
+  });
 }

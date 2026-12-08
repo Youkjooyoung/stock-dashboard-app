@@ -25,10 +25,14 @@
 - 앱 때문에 백엔드 변경이 필요하면 `docs/BACKEND_REQUEST.md`에 이유·요청·보안 고려를 적어 사용자에게 넘긴다.
 
 ## 라이브러리
-- 사용 중: dio (M1).
-- 승인됨, M2에서 추가: flutter_riverpod, go_router.
-- 후보(승인 대기): flutter_secure_storage, url_launcher (M2), firebase_core + firebase_messaging (M3). 기존 Flutter 앱(bang9-mobile)과 같은 구성이다.
+- 사용 중: dio, fl_chart(차트), url_launcher(뉴스·웹 링크).
+- 보류: flutter_riverpod, go_router(지금은 ValueNotifier·Navigator로 충분), flutter_secure_storage(백엔드 R1 반영 후 리프레시 토큰 저장용).
+- 후보(승인 대기): firebase_core + firebase_messaging (푸시, 백엔드 R2 필요).
 - 그 밖의 라이브러리·SDK는 이유를 말하고 사용자 승인 후에 추가한다. 버전은 추가할 때 공식 문서로 확인한다.
+
+## 디자인
+- 웹 `src/styles/tokens.css`(라이트)와 같게 한다. 색·글꼴은 `lib/theme.dart`에 모아 두고 화면에서 색을 직접 쓰지 않는다.
+- 글꼴: 본문 Pretendard, 제목 배민 한나체 Pro(`displayFont`), 종목코드·날짜·숫자 D2Coding(`mono`). 라이선스는 `assets/fonts/LICENSE-*.txt`.
 
 ## 웹과 같은 규칙
 - 등락은 최근 거래일 시가→종가로 계산하고 **'시가 대비'**로 표기한다. '전일 대비'는 쓰지 않는다.

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import 'session.dart';
 import 'stock.dart';
 
 const webBaseUrl = 'https://jyyouk.store';
@@ -8,7 +9,21 @@ final api = Dio(BaseOptions(
   baseUrl: 'https://api.jyyouk.store/api',
   connectTimeout: const Duration(seconds: 10),
   receiveTimeout: const Duration(seconds: 20),
-));
+))
+  ..interceptors.add(InterceptorsWrapper(
+    onRequest: (o, h) {
+      final s = session.value;
+      if (s != null) o.headers['Authorization'] = 'Bearer ${s.token}';
+      h.next(o);
+    },
+    onError: (e, h) {
+      // 리프레시 토큰이 쿠키 전용이라 앱은 아직 갱신할 수 없다(R1 대기). 만료되면 세션을 지워 로그인 안내를 띄운다.
+      if (e.response?.statusCode == 401 && !e.requestOptions.path.startsWith('/auth/')) {
+        session.value = null;
+      }
+      h.next(e);
+    },
+  ));
 
 /// 서버 오류 응답 {"message": "..."}가 있으면 그 문구를, 없으면 기본 문구를 돌려준다.
 String errorMessage(Object e) {
@@ -64,3 +79,70 @@ Future<List<Map<String, dynamic>>> fetchNews(String stockName) async => _maps(aw
 /// 공지사항 (noticeId, title, content, pinned, createdAt).
 Future<List<Map<String, dynamic>>> fetchNotices() async =>
     _maps(await api.get<List<dynamic>>('/notices'));
+
+/// 이메일 로그인. 임시 비밀번호로 로그인했으면(forcePwChange) true.
+Future<bool> login(String email, String password) async {
+  final d = (await api.post<Map<String, dynamic>>('/auth/login',
+          data: {'email': email, 'password': password}))
+      .data!;
+  session.value = Session(
+    token: d['accessToken'] as String,
+    email: d['email'] as String? ?? email,
+    nickname: d['nickname'] as String? ?? '',
+  );
+  return d['forcePwChange'] == true;
+}
+
+/// 관심종목 시세 (최근 거래일).
+Future<List<StockPrice>> fetchWatchlist() async =>
+    _parse(await api.get<List<dynamic>>('/user/watchlist/detail'));
+
+/// 관심종목 itemId 목록.
+Future<Set<int>> fetchWatchlistIds() async =>
+    (await api.get<List<dynamic>>('/user/watchlist')).data!.map((e) => (e as num).toInt()).toSet();
+
+Future<void> setWatch(int itemId, bool on) async {
+  on ? await api.post('/user/watchlist/$itemId') : await api.delete('/user/watchlist/$itemId');
+  memberDataChanged();
+}
+
+Future<List<Holding>> fetchPortfolio() async => (await api.get<List<dynamic>>('/portfolio'))
+    .data!
+    .map((j) => Holding.fromJson(j as Map<String, dynamic>))
+    .toList();
+
+/// 서버가 ticker로 종목을 찾고 수량·매수가·매수일(yyyyMMdd)을 검사한다.
+Future<void> addHolding(String ticker, double quantity, int buyPrice, String buyDate) async {
+  await api.post('/portfolio',
+      data: {'ticker': ticker, 'quantity': quantity, 'buyPrice': buyPrice, 'buyDate': buyDate});
+  memberDataChanged();
+}
+
+Future<void> deleteHolding(int id) async {
+  await api.delete('/portfolio/$id');
+  memberDataChanged();
+}
+
+/// 목표가 알림 (alertId, ticker, stockName, targetPrice, alertType ABOVE·BELOW, isTriggered Y·N).
+Future<List<Map<String, dynamic>>> fetchAlerts() async => _maps(await api.get<List<dynamic>>('/alert'));
+
+Future<void> addAlert(StockPrice s, int targetPrice, String alertType) async {
+  await api.post('/alert', data: {
+    'ticker': s.ticker,
+    'stockName': s.name,
+    'targetPrice': targetPrice,
+    'alertType': alertType,
+  });
+  memberDataChanged();
+}
+
+Future<void> deleteAlert(int id) async {
+  await api.delete('/alert/$id');
+  memberDataChanged();
+}
+
+/// AI 분석. 응답이 길게 걸려 60초까지 기다린다.
+Future<String> analyze(String prompt) async => (await api.post<Map<String, dynamic>>('/ai/analyze',
+            data: {'prompt': prompt}, options: Options(receiveTimeout: const Duration(seconds: 60))))
+        .data!['analysis'] as String? ??
+    '';

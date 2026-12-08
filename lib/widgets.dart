@@ -3,6 +3,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'screens/detail_screen.dart';
+import 'screens/login_screen.dart';
+import 'session.dart';
 import 'stock.dart';
 import 'theme.dart';
 
@@ -172,5 +174,97 @@ Future<void> openUrl(BuildContext context, String url) async {
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('브라우저를 열 수 없습니다.')));
+  }
+}
+
+void openLogin(BuildContext context) =>
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+
+/// 로그인했으면 [builder]를, 아니면 로그인 안내를 보여 준다. 로그인·로그아웃하면 바로 바뀐다.
+class MemberOnly extends StatelessWidget {
+  const MemberOnly({super.key, required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<Session?>(
+        valueListenable: session,
+        builder: (context, s, _) => s != null
+            ? builder(context)
+            : Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Text('로그인이 필요합니다.'),
+                  const SizedBox(height: 12),
+                  FilledButton(onPressed: () => openLogin(context), child: const Text('로그인')),
+                ]),
+              ),
+      );
+}
+
+Future<bool> confirm(BuildContext context, String message) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('취소')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('확인')),
+        ],
+      ),
+    ) ??
+    false;
+
+void showMessage(BuildContext context, String message) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+/// AI 분석 버튼과 결과. [prompt]는 누를 때 만든다.
+class AiPanel extends StatefulWidget {
+  const AiPanel({super.key, required this.prompt});
+
+  final String Function() prompt;
+
+  @override
+  State<AiPanel> createState() => _AiPanelState();
+}
+
+class _AiPanelState extends State<AiPanel> {
+  bool _busy = false;
+  String _result = '';
+  String _error = '';
+
+  Future<void> _run() async {
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    try {
+      final text = await analyze(widget.prompt());
+      if (mounted) setState(() => _result = stripMarkdown(text));
+    } catch (e) {
+      if (mounted) setState(() => _error = errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      FilledButton.icon(
+        onPressed: _busy ? null : _run,
+        icon: const Icon(Icons.auto_awesome),
+        label: Text(_busy ? '분석 중...' : _result.isEmpty ? 'AI 분석 시작' : '다시 분석'),
+      ),
+      if (_error.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(_error, style: const TextStyle(color: upColor)),
+        ),
+      if (_result.isNotEmpty && !_busy)
+        Card(
+          margin: const EdgeInsets.only(top: 12),
+          child: Padding(padding: const EdgeInsets.all(16), child: SelectableText(_result)),
+        ),
+    ]);
   }
 }
