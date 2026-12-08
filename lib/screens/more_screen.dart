@@ -5,6 +5,7 @@ import '../session.dart';
 import '../widgets.dart';
 import 'alerts_screen.dart';
 import 'notices_screen.dart';
+import 'settings_screen.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -56,6 +57,13 @@ class MoreScreen extends StatelessWidget {
             title: const Text('목표가 알림'),
             trailing: chevron,
             onTap: () => push(const AlertsScreen()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings_outlined),
+            title: const Text('설정'),
+            subtitle: const Text('화면 테마 · 상승색 · AI 투자 성향'),
+            trailing: chevron,
+            onTap: () => push(const SettingsScreen()),
           ),
           ListTile(
             leading: const Icon(Icons.campaign_outlined),

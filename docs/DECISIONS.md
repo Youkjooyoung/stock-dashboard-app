@@ -1,5 +1,18 @@
 # 결정 기록
 
+## 2026-12-08 다크 모드·상승색·투자 성향, 홈 정렬·필터, 이동평균선
+- **결정:** 웹에 있고 앱에 없던 기능을 옮긴다.
+  - 화면 테마(시스템/라이트/다크)와 상승색(빨강/녹색): 웹 TweaksPanel·tokens.css와 같다.
+  - AI 투자 성향: 서버 `/user/invest-style`에 저장된다(웹 AiSettingsTab).
+  - 홈 정렬(거래량·등락률·종가·종목명)과 필터(시장·등락률·최소 거래량): 웹 StockTable.
+  - 차트 이동평균선(MA5·20·60): 웹 CandlestickChart와 같은 기간·색.
+- **라이브러리:** shared_preferences를 추가했다(사용자 승인). 테마·상승색을 기기에 저장한다. 투자 성향은 서버에 저장하므로 쓰지 않는다.
+- **구현 메모:**
+  - 등락 색은 `ThemeExtension`(UpDownColors)으로 두고 `changeColor(context, v)`로 읽는다.
+  - 오류 문구는 상승색 설정과 관계없이 항상 빨강(`colorScheme.error`)이다.
+  - fl_chart 캔들 차트는 선을 겹쳐 그릴 수 없어, 같은 축 범위의 선 차트를 위에 얹어 이동평균선을 그린다.
+  - 정렬·필터 상태는 앱을 끄면 초기화된다. 웹은 sessionStorage에 둔다.
+
 ## 2026-12-08 웹과 같은 디자인
 - **결정:** 웹 `src/styles/tokens.css`(라이트 테마)의 글꼴·색·모양을 `lib/theme.dart`로 옮긴다.
   - 글꼴: 본문 Pretendard, 제목·로고 배민 한나체 Pro, 종목코드·날짜·숫자 D2Coding.

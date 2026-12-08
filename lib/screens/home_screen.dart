@@ -129,9 +129,9 @@ class _Header extends StatelessWidget {
             _Card(
               label: '상승 · 보합 · 하락',
               valueWidget: Text.rich(TextSpan(style: text.titleMedium, children: [
-                TextSpan(text: '${s.up}', style: const TextStyle(color: upColor)),
+                TextSpan(text: '${s.up}', style: TextStyle(color: changeColor(context, 1))),
                 TextSpan(text: ' · ${s.flat} · '),
-                TextSpan(text: '${s.down}', style: const TextStyle(color: downColor)),
+                TextSpan(text: '${s.down}', style: TextStyle(color: changeColor(context, -1))),
               ])),
             ),
           ]),
@@ -148,7 +148,7 @@ class _Header extends StatelessWidget {
                 label: '상승률 1위',
                 value: r.name,
                 sub: rateText(r),
-                subColor: changeColor(openToClose(r).diff),
+                subColor: changeColor(context, openToClose(r).diff),
                 onTap: () => openDetail(context, r),
               ),
           ]),
@@ -157,7 +157,7 @@ class _Header extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
             child: Text('${formatDate(all.first.date)} 기준 · $caption · 등락은 $changeBasis',
-                style: text.bodySmall?.copyWith(color: textTertiary)),
+                style: text.bodySmall?.copyWith(color: muted(context))),
           ),
         if (empty)
           const Padding(
@@ -197,7 +197,7 @@ class _Card extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: text.bodySmall?.copyWith(color: textTertiary)),
+              Text(label, style: text.bodySmall?.copyWith(color: muted(context))),
               const SizedBox(height: 4),
               valueWidget ??
                   Text(value ?? '', style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),

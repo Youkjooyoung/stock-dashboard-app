@@ -56,19 +56,19 @@ class _Overview extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return ListView(padding: const EdgeInsets.all(16), children: [
       Text('${s.ticker} · ${s.market} · ${formatDate(s.date)} 기준',
-          style: mono.copyWith(color: textTertiary, fontSize: 12)),
+          style: mono.copyWith(color: muted(context), fontSize: 12)),
       const SizedBox(height: 4),
       Text('${formatNumber(s.close)}원', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
       Text(
         '$changeBasis ${changeArrow(c.diff)} ${formatNumber(c.diff.abs())}원 '
         '(${c.rate.abs().toStringAsFixed(2)}%)',
-        style: TextStyle(color: changeColor(c.diff)),
+        style: TextStyle(color: changeColor(context, c.diff)),
       ),
       const SizedBox(height: 16),
-      _row('시가', '${formatNumber(s.open)}원'),
-      _row('고가', '${formatNumber(s.high)}원'),
-      _row('저가', '${formatNumber(s.low)}원'),
-      _row('거래량', '${formatNumber(s.volume)}주'),
+      _row(context, '시가', '${formatNumber(s.open)}원'),
+      _row(context, '고가', '${formatNumber(s.high)}원'),
+      _row(context, '저가', '${formatNumber(s.low)}원'),
+      _row(context, '거래량', '${formatNumber(s.volume)}주'),
       const Divider(height: 32),
       Text('목표가 알림', style: text.titleMedium),
       const SizedBox(height: 12),
@@ -76,11 +76,11 @@ class _Overview extends StatelessWidget {
     ]);
   }
 
-  Widget _row(String label, String value) => Padding(
+  Widget _row(BuildContext context, String label, String value) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [Text(label, style: const TextStyle(color: textTertiary)), Text(value, style: mono)],
+          children: [Text(label, style: TextStyle(color: muted(context))), Text(value, style: mono)],
         ),
       );
 }
@@ -110,7 +110,7 @@ class _News extends StatelessWidget {
                       Text(stripTags(n['description'] as String? ?? ''),
                           maxLines: 2, overflow: TextOverflow.ellipsis),
                       Text(newsDate(n['pubDate'] as String? ?? ''),
-                          style: mono.copyWith(fontSize: 12, color: textTertiary)),
+                          style: mono.copyWith(fontSize: 12, color: muted(context))),
                     ]),
                     onTap: () => openUrl(context, origin.isNotEmpty ? origin : n['link'] as String),
                   );
@@ -240,8 +240,8 @@ class _AlertFormState extends State<_AlertForm> {
       const SizedBox(height: 12),
       FilledButton(onPressed: _busy ? null : _submit, child: const Text('알림 등록')),
       const SizedBox(height: 8),
-      const Text('앱 푸시 알림은 준비 중입니다. 지금은 웹에 접속해 있을 때 알림을 받습니다.',
-          style: TextStyle(color: textTertiary, fontSize: 12)),
+      Text('앱 푸시 알림은 준비 중입니다. 지금은 웹에 접속해 있을 때 알림을 받습니다.',
+          style: TextStyle(color: muted(context), fontSize: 12)),
     ]);
   }
 }

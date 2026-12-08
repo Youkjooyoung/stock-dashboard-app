@@ -20,12 +20,12 @@ class AlertsScreen extends StatelessWidget {
           builder: (context, items, reload) => RefreshIndicator(
             onRefresh: reload,
             child: ListView(children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Text(
                   '앱 푸시 알림은 준비 중입니다. 지금은 웹에 접속해 있을 때 알림을 받습니다. '
                   '알림은 종목 상세의 개요 탭에서 등록합니다.',
-                  style: TextStyle(color: textTertiary, fontSize: 13),
+                  style: TextStyle(color: muted(context), fontSize: 13),
                 ),
               ),
               if (items.isEmpty)

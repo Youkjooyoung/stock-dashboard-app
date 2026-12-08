@@ -104,7 +104,7 @@ class _ChartViewState extends State<ChartView> {
             ),
         ],
         candlestickPainter: DefaultCandlestickPainter(candlestickStyleProvider: (spot, _) {
-          final c = changeColor(spot.close - spot.open);
+          final c = changeColor(context, spot.close - spot.open);
           return CandlestickStyle(
             lineColor: c,
             lineWidth: 1,

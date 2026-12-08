@@ -25,13 +25,13 @@
 - 앱 때문에 백엔드 변경이 필요하면 `docs/BACKEND_REQUEST.md`에 이유·요청·보안 고려를 적어 사용자에게 넘긴다.
 
 ## 라이브러리
-- 사용 중: dio, fl_chart(차트), url_launcher(뉴스·웹 링크).
+- 사용 중: dio, fl_chart(차트), url_launcher(뉴스·웹 링크), shared_preferences(테마·상승색 설정 저장).
 - 보류: flutter_riverpod, go_router(지금은 ValueNotifier·Navigator로 충분), flutter_secure_storage(백엔드 R1 반영 후 리프레시 토큰 저장용).
 - 후보(승인 대기): firebase_core + firebase_messaging (푸시, 백엔드 R2 필요).
 - 그 밖의 라이브러리·SDK는 이유를 말하고 사용자 승인 후에 추가한다. 버전은 추가할 때 공식 문서로 확인한다.
 
 ## 디자인
-- 웹 `src/styles/tokens.css`(라이트)와 같게 한다. 색·글꼴은 `lib/theme.dart`에 모아 두고 화면에서 색을 직접 쓰지 않는다.
+- 웹 `src/styles/tokens.css`(라이트·다크, 상승색 빨강/녹색)와 같게 한다. 색·글꼴은 `lib/theme.dart`에 모아 두고 화면에서 색을 직접 쓰지 않는다.
 - 글꼴: 본문 Pretendard, 제목 배민 한나체 Pro(`displayFont`), 종목코드·날짜·숫자 D2Coding(`mono`). 라이선스는 `assets/fonts/LICENSE-*.txt`.
 
 ## 웹과 같은 규칙

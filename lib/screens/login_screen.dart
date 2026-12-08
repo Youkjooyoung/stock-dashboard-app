@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
           if (_error.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Text(_error, style: const TextStyle(color: upColor)),
+              child: Text(_error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
           const SizedBox(height: 20),
           FilledButton(
@@ -85,10 +85,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: const Text('비밀번호 찾기')),
           ]),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             '카카오·네이버·구글 계정은 아직 앱에서 로그인할 수 없습니다. 웹을 이용해 주십시오.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: textTertiary, fontSize: 13),
+            style: TextStyle(color: muted(context), fontSize: 13),
           ),
         ]),
       ),

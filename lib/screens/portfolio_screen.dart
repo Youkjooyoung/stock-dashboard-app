@@ -19,8 +19,6 @@ class PortfolioScreen extends StatelessWidget {
         builder: (context, s, _) => s == null
             ? const SizedBox.shrink()
             : FloatingActionButton.extended(
-                backgroundColor: ink,
-                foregroundColor: Colors.white,
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
                   isScrollControlled: true,
@@ -48,16 +46,16 @@ class PortfolioScreen extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(children: [
-                            _row('총 매수금액', '${formatNumber(t.buy.round())}원'),
-                            _row('총 평가금액', '${formatNumber(t.value.round())}원'),
-                            _row('총 손익', _pnlText(t.pnl, t.rate), color: changeColor(t.pnl)),
+                            _row(context, '총 매수금액', '${formatNumber(t.buy.round())}원'),
+                            _row(context, '총 평가금액', '${formatNumber(t.value.round())}원'),
+                            _row(context, '총 손익', _pnlText(t.pnl, t.rate), color: changeColor(context, t.pnl)),
                           ]),
                         ),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
                         child: Text('평가금액은 최근 거래일 종가 기준입니다.',
-                            style: TextStyle(color: textTertiary, fontSize: 12)),
+                            style: TextStyle(color: muted(context), fontSize: 12)),
                       ),
                       for (final h in items) _tile(context, h, prices, byTicker[h.ticker]),
                       const SizedBox(height: 16),
@@ -86,7 +84,7 @@ class PortfolioScreen extends StatelessWidget {
             children: [
               Text('${formatNumber(currentPrice(h, prices))}원',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
-              Text(_pnlText(v.pnl, v.rate), style: TextStyle(color: changeColor(v.pnl), fontSize: 12)),
+              Text(_pnlText(v.pnl, v.rate), style: TextStyle(color: changeColor(context, v.pnl), fontSize: 12)),
             ],
           ),
           IconButton(
@@ -110,10 +108,10 @@ class PortfolioScreen extends StatelessWidget {
   static String _pnlText(double pnl, double rate) =>
       '${pnl >= 0 ? '+' : ''}${formatNumber(pnl.round())}원 (${rate >= 0 ? '+' : ''}${rate.toStringAsFixed(2)}%)';
 
-  static Widget _row(String label, String value, {Color? color}) => Padding(
+  static Widget _row(BuildContext context, String label, String value, {Color? color}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(label, style: const TextStyle(color: textTertiary)),
+          Text(label, style: TextStyle(color: muted(context))),
           Text(value, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
         ]),
       );
@@ -220,7 +218,7 @@ class _AddHoldingState extends State<_AddHolding> {
         if (_error.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Text(_error, style: const TextStyle(color: upColor)),
+            child: Text(_error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         const SizedBox(height: 16),
         FilledButton(

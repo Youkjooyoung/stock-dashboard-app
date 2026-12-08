@@ -2,10 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'settings.dart';
 import 'shell.dart';
 import 'theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadSettings();
   // 앱에 넣은 글꼴의 라이선스 전문을 '오픈소스 라이선스' 화면에 함께 보여 준다.
   LicenseRegistry.addLicense(() async* {
     for (final (name, file) in [
@@ -24,10 +27,15 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '개미레이더',
-      theme: buildTheme(),
-      home: const Shell(),
+    return ListenableBuilder(
+      listenable: Listenable.merge([themeMode, upGreen]),
+      builder: (context, _) => MaterialApp(
+        title: '개미레이더',
+        theme: buildTheme(dark: false, upGreen: upGreen.value),
+        darkTheme: buildTheme(dark: true, upGreen: upGreen.value),
+        themeMode: themeMode.value,
+        home: const Shell(),
+      ),
     );
   }
 }

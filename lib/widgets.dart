@@ -105,7 +105,7 @@ class StockTile extends StatelessWidget {
           Text('${formatNumber(stock.close)}원',
               style: const TextStyle(fontWeight: FontWeight.bold)),
           Text(rateText(stock),
-              style: TextStyle(color: changeColor(openToClose(stock).diff))),
+              style: TextStyle(color: changeColor(context, openToClose(stock).diff))),
         ],
       ),
       onTap: onTap ?? () => openDetail(context, stock),
@@ -258,7 +258,7 @@ class _AiPanelState extends State<AiPanel> {
       if (_error.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: Text(_error, style: const TextStyle(color: upColor)),
+          child: Text(_error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ),
       if (_result.isNotEmpty && !_busy)
         Card(

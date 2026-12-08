@@ -146,3 +146,10 @@ Future<String> analyze(String prompt) async => (await api.post<Map<String, dynam
             data: {'prompt': prompt}, options: Options(receiveTimeout: const Duration(seconds: 60))))
         .data!['analysis'] as String? ??
     '';
+
+/// AI 분석에 반영되는 투자 성향. '' 또는 SHORT·LONG·STABLE.
+Future<String> fetchInvestStyle() async =>
+    (await api.get<Map<String, dynamic>>('/user/invest-style')).data!['investStyle'] as String? ?? '';
+
+/// 빈 문자열이면 성향을 해제한다(서버가 null로 저장).
+Future<void> saveInvestStyle(String style) => api.put('/user/invest-style', data: {'investStyle': style});
