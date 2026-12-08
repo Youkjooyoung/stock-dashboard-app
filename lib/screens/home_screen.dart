@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+
+import '../api.dart';
+import '../stock.dart';
+import '../widgets.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('개미레이더')),
+      body: Loader<List<StockPrice>>(
+        load: (refresh) => latestPrices(refresh: refresh),
+        builder: (context, all, reload) {
+          final items = filterStocks(all, _query);
+          return Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: TextField(
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: '종목명 또는 코드 검색',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: reload,
+                child: ListView.builder(
+                  itemCount: items.length + 1,
+                  itemBuilder: (context, i) => i == 0
+                      ? _Header(all: all, showSummary: _query.trim().isEmpty, empty: items.isEmpty)
+                      : StockTile(stock: items[i - 1]),
+                ),
+              ),
+            ),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.all, required this.showSummary, required this.empty});
+
+  final List<StockPrice> all;
+  final bool showSummary;
+  final bool empty;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final s = summarize(all);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (showSummary) ...[
+          Row(children: [
+            _Card(label: '전체 종목', value: '${formatNumber(all.length)}개'),
+            _Card(
+              label: '상승 · 보합 · 하락',
+              valueWidget: Text.rich(TextSpan(style: text.titleMedium, children: [
+                TextSpan(text: '${s.up}', style: const TextStyle(color: Colors.red)),
+                TextSpan(text: ' · ${s.flat} · '),
+                TextSpan(text: '${s.down}', style: const TextStyle(color: Colors.blue)),
+              ])),
+            ),
+          ]),
+          Row(children: [
+            if (s.topVolume case final v?)
+              _Card(
+                label: '거래량 1위',
+                value: v.name,
+                sub: '${formatNumber(v.volume)}주',
+                onTap: () => openDetail(context, v),
+              ),
+            if (s.topRate case final r?)
+              _Card(
+                label: '상승률 1위',
+                value: r.name,
+                sub: rateText(r),
+                subColor: changeColor(openToClose(r).diff),
+                onTap: () => openDetail(context, r),
+              ),
+          ]),
+        ],
+        if (all.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+            child: Text('${formatDate(all.first.date)} 기준 · 거래량순 · 등락은 $changeBasis',
+                style: text.bodySmall),
+          ),
+        if (empty)
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: Text('검색 결과가 없습니다.')),
+          ),
+      ]),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({
+    required this.label,
+    this.value,
+    this.valueWidget,
+    this.sub,
+    this.subColor,
+    this.onTap,
+  });
+
+  final String label;
+  final String? value;
+  final Widget? valueWidget;
+  final String? sub;
+  final Color? subColor;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: text.bodySmall),
+              const SizedBox(height: 4),
+              valueWidget ??
+                  Text(value ?? '', style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+              if (sub != null) Text(sub!, style: TextStyle(color: subColor)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}

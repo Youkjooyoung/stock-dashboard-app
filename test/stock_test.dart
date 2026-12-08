@@ -32,6 +32,37 @@ void main() {
     expect(s.name, '');
   });
 
+  StockPrice day(String date, int open, int high, int low, int close) => StockPrice.fromJson(
+      {'basDt': date, 'mkp': open, 'hipr': high, 'lopr': low, 'clpr': close, 'trqu': 10});
+
+  test('주봉: 같은 주(월~일)를 묶고 시가는 첫날, 종가는 마지막 날, 고가·저가는 최대·최소', () {
+    final daily = [
+      day('20261130', 100, 120, 90, 110), // 월
+      day('20261202', 110, 150, 105, 140), // 수
+      day('20261204', 140, 145, 80, 95), // 금
+      day('20261207', 95, 100, 92, 98), // 다음 주 월
+    ];
+    final w = aggregate(daily, 'week');
+    expect(w.length, 2);
+    expect([w[0].open, w[0].high, w[0].low, w[0].close, w[0].volume], [100, 150, 80, 95, 30]);
+    expect(w[0].date, '20261204');
+    expect(w[1].close, 98);
+    expect(aggregate(daily, 'month').length, 2); // 11월, 12월
+    expect(aggregate(daily, 'day'), same(daily));
+  });
+
+  test('요약: 상승·보합·하락 수와 1위 종목', () {
+    final s = summarize([price(100, 110), price(100, 100), price(100, 50), price(100, 130)]);
+    expect([s.up, s.flat, s.down], [2, 1, 1]);
+    expect(s.topRate!.close, 130);
+  });
+
+  test('뉴스 태그·엔티티 제거와 날짜', () {
+    expect(stripTags('<b>삼성전자</b> &quot;반등&quot; &amp; 상승'), '삼성전자 "반등" & 상승');
+    expect(newsDate('Mon, 08 Dec 2026 10:05:00 +0900'), '2026.12.08 10:05');
+    expect(newsDate('이상한 값'), '이상한 값');
+  });
+
   test('천 단위 구분과 날짜 표기', () {
     expect(formatNumber(1234567), '1,234,567');
     expect(formatNumber(-1234), '-1,234');
