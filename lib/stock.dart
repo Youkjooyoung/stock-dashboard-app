@@ -234,3 +234,49 @@ ${lines.join('\n')}
 /// AI 응답의 마크다운 굵게(**)·제목(#) 기호를 걷어 낸다.
 String stripMarkdown(String s) =>
     s.replaceAll('**', '').replaceAll(RegExp(r'^#{1,6}\s*', multiLine: true), '');
+
+/// 홈 목록 정렬 기준. 웹 StockTable 열과 같다.
+enum SortKey {
+  volume('거래량'),
+  rate('등락률'),
+  close('종가'),
+  name('종목명');
+
+  const SortKey(this.label);
+  final String label;
+}
+
+List<StockPrice> sortStocks(List<StockPrice> list, SortKey key, {required bool desc}) {
+  int cmp(StockPrice a, StockPrice b) => switch (key) {
+        SortKey.volume => a.volume.compareTo(b.volume),
+        SortKey.rate => openToClose(a).rate.compareTo(openToClose(b).rate),
+        SortKey.close => a.close.compareTo(b.close),
+        SortKey.name => a.name.compareTo(b.name),
+      };
+  return [...list]..sort((a, b) => desc ? cmp(b, a) : cmp(a, b));
+}
+
+/// 홈 목록 필터. 웹 StockTable과 같다(시장, 등락률 %, 최소 거래량). null은 조건 없음.
+typedef StockFilter = ({String market, double? rateMin, double? rateMax, int? volMin});
+
+const StockFilter noFilter = (market: 'all', rateMin: null, rateMax: null, volMin: null);
+
+bool matchesFilter(StockPrice s, StockFilter f) {
+  final rate = openToClose(s).rate;
+  return (f.market == 'all' || s.market == f.market) &&
+      (f.rateMin == null || rate >= f.rateMin!) &&
+      (f.rateMax == null || rate <= f.rateMax!) &&
+      (f.volMin == null || s.volume >= f.volMin!);
+}
+
+/// n개 종가의 단순 이동평균(웹 utils/movingAverage와 같다). 봉과 같은 길이이고 앞쪽 n-1개는 null.
+List<double?> sma(List<StockPrice> bars, int n) {
+  final out = List<double?>.filled(bars.length, null);
+  var sum = 0;
+  for (var i = 0; i < bars.length; i++) {
+    sum += bars[i].close;
+    if (i >= n) sum -= bars[i - n].close;
+    if (i >= n - 1) out[i] = (sum / n).roundToDouble();
+  }
+  return out;
+}

@@ -81,11 +81,12 @@ ThemeData buildTheme() {
         side: const WidgetStatePropertyAll(BorderSide(color: borderStrong)),
       ),
     ),
-    chipTheme: const ChipThemeData(
-      backgroundColor: bgSoft,
-      selectedColor: ink,
+    chipTheme: ChipThemeData(
+      color: whenSelected(ink, bgSoft),
+      labelStyle: TextStyle(color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : ink)),
+      iconTheme: const IconThemeData(color: ink, size: 18),
       side: BorderSide.none,
-      shape: StadiumBorder(),
+      shape: const StadiumBorder(),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

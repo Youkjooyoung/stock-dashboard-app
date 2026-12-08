@@ -95,4 +95,22 @@ void main() {
   test('마크다운 기호 제거', () {
     expect(stripMarkdown('## 요약\n**상승** 흐름\n# 끝'), '요약\n상승 흐름\n끝');
   });
+
+  test('정렬·필터', () {
+    StockPrice s(String name, String market, int open, int close, int vol) => StockPrice.fromJson(
+        {'itmsNm': name, 'mrktCtg': market, 'mkp': open, 'clpr': close, 'trqu': vol});
+    final list = [s('가', 'KOSPI', 100, 110, 5), s('나', 'KOSDAQ', 100, 90, 50), s('다', 'KOSPI', 100, 130, 1)];
+    expect(sortStocks(list, SortKey.rate, desc: true).map((e) => e.name), ['다', '가', '나']);
+    expect(sortStocks(list, SortKey.volume, desc: false).first.name, '다');
+    expect(sortStocks(list, SortKey.name, desc: false).map((e) => e.name), ['가', '나', '다']);
+    expect(list.where((e) => matchesFilter(e, (market: 'KOSPI', rateMin: 15, rateMax: null, volMin: null))).map((e) => e.name), ['다']);
+    expect(list.where((e) => matchesFilter(e, (market: 'all', rateMin: null, rateMax: 0, volMin: 10))).map((e) => e.name), ['나']);
+    expect(list.where((e) => matchesFilter(e, noFilter)).length, 3);
+  });
+
+  test('이동평균: n번째 봉부터 값이 있다', () {
+    final bars = [10, 20, 30, 40].map((c) => StockPrice.fromJson({'clpr': c})).toList();
+    expect(sma(bars, 2), [null, 15, 25, 35]);
+    expect(sma(bars, 5), [null, null, null, null]);
+  });
 }
