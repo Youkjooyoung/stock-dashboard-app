@@ -1,0 +1,31 @@
+# 비밀값 — 절대 커밋하지 않는다
+.env
+.env.*
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.key
+google-services.json
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/coverage/
+
+# Gradle / Android Studio
+.gradle/
+build/
+/captures
+.externalNativeBuild
+.cxx
+.idea/
+*.iml
+.kotlin/
+
+# OS
+.DS_Store
+Thumbs.db
